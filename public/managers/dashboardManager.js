@@ -199,11 +199,11 @@ export class DashboardManager {
                 <legend class="dashboard-legend-title">Totals</legend>
                 <div class="dashboard-section" data-section="totals">
                     <div class="dashboard-cards totals-cards">
-                        ${cardVisibility.assets !== false ? `<div class="dashboard-card card-total${!dashboardFilter ? ' active' : ''}" data-filter="all">
+                        ${cardVisibility.assets !== false ? `<div class="dashboard-card card-total${!dashboardFilter ? ' active' : ''}" data-filter="all" role="button" tabindex="0" aria-label="Filter by Assets (${totalAssets})">
                             <div class="card-label">Assets</div>
                             <div class="card-value">${totalAssets}</div>
                         </div>` : ''}
-                        ${cardVisibility.components !== false ? `<div class="dashboard-card card-components${dashboardFilter === 'components' ? ' active' : ''}" data-filter="components">
+                        ${cardVisibility.components !== false ? `<div class="dashboard-card card-components${dashboardFilter === 'components' ? ' active' : ''}" data-filter="components" role="button" tabindex="0" aria-label="Filter by Components (${totalComponents})">
                             <div class="card-label">Components</div>
                             <div class="card-value">${totalComponents}</div>
                         </div>` : ''}
@@ -220,23 +220,23 @@ export class DashboardManager {
                 <legend class="dashboard-legend-title">Warranties</legend>
                 <div class="dashboard-section dashboard-warranty-section" data-section="warranties">
                     <div class="dashboard-cards warranty-cards">
-                        ${cardVisibility.warranties !== false ? `<div class="dashboard-card card-warranties${dashboardFilter === 'warranties' ? ' active' : ''}" data-filter="warranties">
+                        ${cardVisibility.warranties !== false ? `<div class="dashboard-card card-warranties${dashboardFilter === 'warranties' ? ' active' : ''}" data-filter="warranties" role="button" tabindex="0" aria-label="Filter by Total Warranties (${allWarranties.length})">
                             <div class="card-label">Total</div>
                             <div class="card-value">${allWarranties.length}</div>
                         </div>` : ''}
-                        ${cardVisibility.within60 !== false ? `<div class="dashboard-card card-within60${dashboardFilter === 'within60' ? ' active' : ''}" data-filter="within60">
+                        ${cardVisibility.within60 !== false ? `<div class="dashboard-card card-within60${dashboardFilter === 'within60' ? ' active' : ''}" data-filter="within60" role="button" tabindex="0" aria-label="Filter by Warranties expiring in 60 days (${within60})">
                             <div class="card-label">In 60 days</div>
                             <div class="card-value">${within60}</div>
                         </div>` : ''}
-                        ${cardVisibility.within30 !== false ? `<div class="dashboard-card card-within30${dashboardFilter === 'within30' ? ' active' : ''}" data-filter="within30">
+                        ${cardVisibility.within30 !== false ? `<div class="dashboard-card card-within30${dashboardFilter === 'within30' ? ' active' : ''}" data-filter="within30" role="button" tabindex="0" aria-label="Filter by Warranties expiring in 30 days (${within30})">
                             <div class="card-label">In 30 days</div>
                             <div class="card-value">${within30}</div>
                         </div>` : ''}
-                        ${cardVisibility.expired !== false ? `<div class="dashboard-card card-expired${dashboardFilter === 'expired' ? ' active' : ''}" data-filter="expired">
+                        ${cardVisibility.expired !== false ? `<div class="dashboard-card card-expired${dashboardFilter === 'expired' ? ' active' : ''}" data-filter="expired" role="button" tabindex="0" aria-label="Filter by Expired Warranties (${expired})">
                             <div class="card-label">Expired</div>
                             <div class="card-value">${expired}</div>
                         </div>` : ''}
-                        ${cardVisibility.active !== false ? `<div class="dashboard-card card-active${dashboardFilter === 'active' ? ' active' : ''}" data-filter="active">
+                        ${cardVisibility.active !== false ? `<div class="dashboard-card card-active${dashboardFilter === 'active' ? ' active' : ''}" data-filter="active" role="button" tabindex="0" aria-label="Filter by Active Warranties (${active})">
                             <div class="card-label">Active</div>
                             <div class="card-value">${active}</div>
                         </div>` : ''}
@@ -306,6 +306,12 @@ export class DashboardManager {
         // Add click handlers for filtering (except value card)
         this.assetDetails.querySelectorAll('.dashboard-card').forEach(card => {
             if (card.getAttribute('data-filter') === 'value') return;
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    card.click();
+                }
+            });
             card.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const filter = card.getAttribute('data-filter');

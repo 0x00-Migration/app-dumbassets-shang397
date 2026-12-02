@@ -462,14 +462,14 @@ function renderAssetDetails(assetId, isSubAsset = false) {
                     </div>
                 </div>
                 <div class="asset-actions">
-                    ${isSub ? `<button class="back-to-parent-btn" title="Back to Parent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>` : ''}
-                    <button class="copy-link-btn" data-id="${asset.id}" data-parent-id="${asset.parentId || ''}" title="Copy Link">
+                    ${isSub ? `<button type="button" class="back-to-parent-btn" title="Back to Parent" aria-label="Back to Parent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>` : ''}
+                    <button type="button" class="copy-link-btn" data-id="${asset.id}" data-parent-id="${asset.parentId || ''}" title="Copy Link" aria-label="Copy Link">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                     </button>
-                    <button class="edit-asset-btn" data-id="${asset.id}" title="Edit">
+                    <button type="button" class="edit-asset-btn" data-id="${asset.id}" title="Edit" aria-label="${isSub ? 'Edit Component' : 'Edit Asset'}">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19.5 3 21l1.5-4L16.5 3.5z"/></svg>
                     </button>
-                    <button class="delete-asset-btn" data-id="${asset.id}" title="Delete">
+                    <button type="button" class="delete-asset-btn" data-id="${asset.id}" title="Delete" aria-label="${isSub ? 'Delete Component' : 'Delete Asset'}">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                     </button>
                 </div>
@@ -489,7 +489,7 @@ function renderAssetDetails(assetId, isSubAsset = false) {
             <div class="info-item" style="margin-bottom: 1rem;">
                 <div class="info-label">Tags</div>
                 <div class="tag-list">
-                    ${asset.tags.map(tag => `<span class="tag" data-tag="${tag}" style="cursor: pointer;">${tag}</span>`).join('')}
+                    ${asset.tags.map(tag => `<span class="tag" data-tag="${tag}" role="button" tabindex="0" aria-label="Filter by tag ${tag}" style="cursor: pointer;">${tag}</span>`).join('')}
                 </div>
             </div>` : ''}
             <div class="asset-files">
@@ -570,27 +570,34 @@ function renderAssetDetails(assetId, isSubAsset = false) {
     // Add click event listeners to tags in the details view
     const tagElements = assetDetails.querySelectorAll('.tag[data-tag]');
     tagElements.forEach(tagElement => {
-        tagElement.addEventListener('click', (e) => {
+        const filterByTag = (e) => {
             e.stopPropagation();
             const tagName = tagElement.dataset.tag;
-            
+
             // Set the search input value to the tag name
             if (searchInput) {
                 searchInput.value = tagName;
-                
+
                 // Show the clear search button
                 const clearSearchBtn = document.getElementById('clearSearchBtn');
                 if (clearSearchBtn) {
                     clearSearchBtn.style.display = 'flex';
                 }
-                
+
                 // Trigger the search by calling renderAssetList with the tag
                 if (renderAssetList) {
                     renderAssetList(tagName);
                 }
-                
+
                 // Focus the search input
                 searchInput.focus();
+            }
+        };
+        tagElement.addEventListener('click', filterByTag);
+        tagElement.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                filterByTag(e);
             }
         });
     });

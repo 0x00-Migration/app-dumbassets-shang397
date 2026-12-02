@@ -16,6 +16,59 @@ export class GlobalHandlers {
     globalThis.logError = this.logError.bind(this);
     // Expose getApiBaseUrl globally to provide a centralized way to retrieve the base API URL.
     globalThis.getApiBaseUrl = this.getApiBaseUrl.bind(this);
+    globalThis.showConfirmDialog = this.showConfirmDialog.bind(this);
+  }
+
+  showConfirmDialog(message) {
+    const modal = document.getElementById('confirmModal');
+    const msgEl = document.getElementById('confirmModalMessage');
+    const okBtn = document.getElementById('confirmOkBtn');
+    const cancelBtn = document.getElementById('confirmCancelBtn');
+    const closeBtn = document.getElementById('confirmCloseBtn');
+    if (!modal || !msgEl || !okBtn || !cancelBtn) {
+      return Promise.resolve(false);
+    }
+
+    msgEl.textContent = message;
+    modal.style.display = 'block';
+    okBtn.focus();
+
+    return new Promise((resolve) => {
+      const cleanup = (result) => {
+        modal.style.display = 'none';
+        okBtn.removeEventListener('click', onConfirm);
+        cancelBtn.removeEventListener('click', onCancel);
+        closeBtn?.removeEventListener('click', onCancel);
+        closeBtn?.removeEventListener('keydown', onCloseKeydown);
+        modal.removeEventListener('mousedown', onBackdrop);
+        document.removeEventListener('keydown', onKeydown);
+        resolve(result);
+      };
+      const onConfirm = () => cleanup(true);
+      const onCancel = () => cleanup(false);
+      const onCloseKeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          cleanup(false);
+        }
+      };
+      const onBackdrop = (e) => {
+        if (e.target === modal) cleanup(false);
+      };
+      const onKeydown = (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          cleanup(false);
+        }
+      };
+
+      okBtn.addEventListener('click', onConfirm);
+      cancelBtn.addEventListener('click', onCancel);
+      closeBtn?.addEventListener('click', onCancel);
+      closeBtn?.addEventListener('keydown', onCloseKeydown);
+      modal.addEventListener('mousedown', onBackdrop);
+      document.addEventListener('keydown', onKeydown);
+    });
   }
 
   async validateResponse(response) { // Validate the response from fetch requests

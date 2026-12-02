@@ -25,7 +25,7 @@ export function createPhotoPreview(filePath, onDeleteCallback, fileName = null, 
                 <img src="${filePath}" alt="Photo Preview">
             </div>
         </div>
-        <button type="button" class="delete-preview-btn" title="Delete Image">
+        <button type="button" class="delete-preview-btn" title="Delete Image" aria-label="Delete Image">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="red" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="3 6 5 6 21 6"/>
                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>
@@ -99,7 +99,7 @@ export function createDocumentPreview(type, filePath, onDeleteCallback, fileName
                 ${fileIcon}
             </div>
         </div>
-        <button type="button" class="delete-preview-btn" title="${title}">
+        <button type="button" class="delete-preview-btn" title="${title}" aria-label="${title}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="red" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="3 6 5 6 21 6"/>
                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>
@@ -137,8 +137,8 @@ export function setupFilePreview(container, type, displayPath, originalPath, fil
 
     const confirmMessage = `Are you sure you want to delete this ${type}?`;
     
-    const onDelete = () => {
-        if (confirm(confirmMessage)) {
+    const onDelete = async () => {
+        if (await globalThis.showConfirmDialog(confirmMessage)) {
             // Remove only this specific preview element
             previewElement.remove();
             if (modalManager && modalManager.filesToDelete) {
@@ -185,8 +185,8 @@ export function setupExistingFilePreview(container, type, displayPath, originalP
 
     // Create the delete handler that integrates with the modal manager's filesToDelete system
     const confirmMessage = `Are you sure you want to delete this ${type}?`;
-    const onDelete = () => {
-        if (confirm(confirmMessage)) {
+    const onDelete = async () => {
+        if (await globalThis.showConfirmDialog(confirmMessage)) {
             // Remove the preview element
             previewElement.remove();
             

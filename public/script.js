@@ -571,7 +571,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function deleteAsset(assetId) {
-        if (!confirm('Are you sure you want to delete this asset? This will also delete all its components.')) {
+        if (!(await globalThis.showConfirmDialog('Are you sure you want to delete this asset? This will also delete all its components.'))) {
             return;
         }
         
@@ -595,7 +595,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function deleteSubAsset(subAssetId) {
-        if (!confirm('Are you sure you want to delete this component? This will also delete any sub-components.')) {
+        if (!(await globalThis.showConfirmDialog('Are you sure you want to delete this component? This will also delete any sub-components.'))) {
             return;
         }
         
@@ -757,6 +757,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function createSubAssetElement(subAsset) {
         const element = document.createElement('div');
         element.className = 'sub-asset-item';
+        element.setAttribute('role', 'button');
+        element.tabIndex = 0;
+        element.setAttribute('aria-label', `Select component ${subAsset.name}`);
         if (subAsset.id === selectedSubAssetId) {
             element.classList.add('active');
         }
@@ -791,10 +794,10 @@ document.addEventListener('DOMContentLoaded', () => {
             ${warrantyDot}
             <div class="sub-asset-title">${subAsset.name}</div>
             <div class="sub-asset-actions">
-                <button class="edit-sub-btn" data-id="${subAsset.id}" title="Edit">
+                <button type="button" class="edit-sub-btn" data-id="${subAsset.id}" title="Edit" aria-label="Edit component ${subAsset.name}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19.5 3 21l1.5-4L16.5 3.5z"/></svg>
                 </button>
-                <button class="delete-sub-btn" data-id="${subAsset.id}" title="Delete">
+                <button type="button" class="delete-sub-btn" data-id="${subAsset.id}" title="Delete" aria-label="Delete component ${subAsset.name}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                 </button>
             </div>
@@ -827,37 +830,44 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             ${subAsset.tags && subAsset.tags.length > 0 ? `
             <div class="tag-list">
-                ${subAsset.tags.map(tag => `<span class="tag" data-tag="${tag}">${tag}</span>`).join('')}
+                ${subAsset.tags.map(tag => `<span class="tag" data-tag="${tag}" role="button" tabindex="0" aria-label="Filter by tag ${tag}">${tag}</span>`).join('')}
             </div>`: ''}
         `;
-        
+
         element.appendChild(info);
-        
+
         // Add click event listeners to tags
         const tagElements = info.querySelectorAll('.tag');
         tagElements.forEach(tagElement => {
-            tagElement.addEventListener('click', (e) => {
+            const filterByTag = (e) => {
                 e.stopPropagation(); // Prevent sub-asset click
                 const tagName = tagElement.dataset.tag;
-                
+
                 // Set the search input value to the tag name
                 if (searchInput) {
                     searchInput.value = tagName;
-                    
+
                     // Show the clear search button
                     const clearSearchBtn = document.getElementById('clearSearchBtn');
                     if (clearSearchBtn) {
                         clearSearchBtn.style.display = 'flex';
                     }
-                    
+
                     // Trigger the search by calling renderAssetList with the tag
                     renderAssetList(tagName);
-                    
+
                     // Focus the search input
                     searchInput.focus();
                 }
+            };
+            tagElement.addEventListener('click', filterByTag);
+            tagElement.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    filterByTag(e);
+                }
             });
-            
+
             // Add cursor pointer style to make it clear tags are clickable
             tagElement.style.cursor = 'pointer';
         });
@@ -929,6 +939,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 children.forEach(child => {
                     const childElement = document.createElement('div');
                     childElement.className = 'sub-asset-item child';
+                    childElement.setAttribute('role', 'button');
+                    childElement.tabIndex = 0;
+                    childElement.setAttribute('aria-label', `Select sub-component ${child.name}`);
                     
                     // Check warranty expiration for child
                     let childWarrantyDot = '';
@@ -960,10 +973,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         ${childWarrantyDot}
                         <div class="sub-asset-title">${child.name}</div>
                         <div class="sub-asset-actions">
-                            <button class="edit-sub-btn" data-id="${child.id}" title="Edit">
+                            <button type="button" class="edit-sub-btn" data-id="${child.id}" title="Edit" aria-label="Edit sub-component ${child.name}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19.5 3 21l1.5-4L16.5 3.5z"/></svg>
                             </button>
-                            <button class="delete-sub-btn" data-id="${child.id}" title="Delete">
+                            <button type="button" class="delete-sub-btn" data-id="${child.id}" title="Delete" aria-label="Delete sub-component ${child.name}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                             </button>
                         </div>
@@ -980,36 +993,43 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         ${child.tags && child.tags.length > 0 ? `
                         <div class="tag-list">
-                            ${child.tags.map(tag => `<span class="tag" data-tag="${tag}">${tag}</span>`).join('')}
+                            ${child.tags.map(tag => `<span class="tag" data-tag="${tag}" role="button" tabindex="0" aria-label="Filter by tag ${tag}">${tag}</span>`).join('')}
                         </div>`: ''}
                     `;
                     childElement.appendChild(childInfo);
-                    
+
                     // Add click event listeners to tags
                     const tagElements = childInfo.querySelectorAll('.tag');
                     tagElements.forEach(tagElement => {
-                        tagElement.addEventListener('click', (e) => {
+                        const filterByTag = (e) => {
                             e.stopPropagation(); // Prevent sub-asset click
                             const tagName = tagElement.dataset.tag;
-                            
+
                             // Set the search input value to the tag name
                             if (searchInput) {
                                 searchInput.value = tagName;
-                                
+
                                 // Show the clear search button
                                 const clearSearchBtn = document.getElementById('clearSearchBtn');
                                 if (clearSearchBtn) {
                                     clearSearchBtn.style.display = 'flex';
                                 }
-                                
+
                                 // Trigger the search by calling renderAssetList with the tag
                                 renderAssetList(tagName);
-                                
+
                                 // Focus the search input
                                 searchInput.focus();
                             }
+                        };
+                        tagElement.addEventListener('click', filterByTag);
+                        tagElement.addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                filterByTag(e);
+                            }
                         });
-                        
+
                         // Add cursor pointer style to make it clear tags are clickable
                         tagElement.style.cursor = 'pointer';
                     });
@@ -1088,14 +1108,23 @@ document.addEventListener('DOMContentLoaded', () => {
                         updateSelectedIds(selectedAssetId, child.id);
                         renderAssetDetails(child.id, true);
                     });
-                    
+                    childElement.addEventListener('keydown', (e) => {
+                        if (e.target !== childElement) return;
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            updateSelectedIds(selectedAssetId, child.id);
+                            renderAssetDetails(child.id, true);
+                        }
+                    });
+
                     childrenContainer.appendChild(childElement);
                 });
-                
+
                 element.appendChild(childrenContainer);
             }
         }
-        
+
         // Make the component clickable to show details
         element.addEventListener('click', (e) => {
             // Prevent click if clicking on an action button
@@ -1103,6 +1132,15 @@ document.addEventListener('DOMContentLoaded', () => {
             e.stopPropagation();
             updateSelectedIds(selectedAssetId, subAsset.id);
             renderAssetDetails(subAsset.id, true);
+        });
+        element.addEventListener('keydown', (e) => {
+            if (e.target !== element) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                e.stopPropagation();
+                updateSelectedIds(selectedAssetId, subAsset.id);
+                renderAssetDetails(subAsset.id, true);
+            }
         });
         
         return element;
@@ -1221,7 +1259,7 @@ document.addEventListener('DOMContentLoaded', () => {
             container.innerHTML = Array.from(tags).map(tag => `
                 <span class="tag">
                     ${tag}
-                    <button class="remove-tag" data-tag="${tag}" title="Remove tag">
+                    <button type="button" class="remove-tag" data-tag="${tag}" title="Remove tag" aria-label="Remove tag ${tag}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
                             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1425,6 +1463,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 });
             }
+        });
+        document.querySelectorAll('.modal .close-btn[role="button"]').forEach(btn => {
+            btn.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    btn.click();
+                }
+            });
         });
     }
 

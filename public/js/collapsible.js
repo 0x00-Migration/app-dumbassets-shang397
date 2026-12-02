@@ -58,20 +58,35 @@ function setupCollapsible(section) {
         header.removeEventListener('click', header._clickHandler);
     }
     
+    if (header._keydownHandler) {
+        header.removeEventListener('keydown', header._keydownHandler);
+    }
+
     header._clickHandler = function() {
         toggleCollapsible(section);
     };
-    
+    header._keydownHandler = function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCollapsible(section);
+        }
+    };
+
+    header.setAttribute('role', 'button');
+    if (!header.hasAttribute('tabindex')) header.setAttribute('tabindex', '0');
     header.addEventListener('click', header._clickHandler);
-    
+    header.addEventListener('keydown', header._keydownHandler);
+
     // Set initial state based on data attribute
     const startCollapsed = section.getAttribute('data-collapsed') === 'true';
-    
+
     if (startCollapsed) {
         section.classList.add('collapsed');
+        header.setAttribute('aria-expanded', 'false');
         content.style.height = '0px';
     } else {
         section.classList.remove('collapsed');
+        header.setAttribute('aria-expanded', 'true');
         // Make sure the content has rendered before calculating height
         calculateCollapsibleContentHeight(content);
     }
@@ -79,17 +94,20 @@ function setupCollapsible(section) {
 
 // Toggle a collapsible section
 function toggleCollapsible(section) {
+    const header = section.querySelector('.collapsible-header');
     const content = section.querySelector('.collapsible-content');
     const isCollapsed = section.classList.contains('collapsed');
-    
+
     if (isCollapsed) {
         // Expand
         section.classList.remove('collapsed');
+        if (header) header.setAttribute('aria-expanded', 'true');
         // Make sure the content has rendered before calculating height
         calculateCollapsibleContentHeight(content);
     } else {
         // Collapse
         section.classList.add('collapsed');
+        if (header) header.setAttribute('aria-expanded', 'false');
         // Set height to 0 immediately
         content.style.height = '0px';
     }
@@ -126,6 +144,8 @@ function expandSection(selector) {
         // Only expand if it's currently collapsed
         if (section.classList.contains('collapsed')) {
             section.classList.remove('collapsed');
+            const header = section.querySelector('.collapsible-header');
+            if (header) header.setAttribute('aria-expanded', 'true');
             const content = section.querySelector('.collapsible-content');
             if (content) {
                 calculateCollapsibleContentHeight(content);
@@ -141,6 +161,8 @@ function collapseSection(selector) {
         // Only collapse if it's not already collapsed
         if (!section.classList.contains('collapsed')) {
             section.classList.add('collapsed');
+            const header = section.querySelector('.collapsible-header');
+            if (header) header.setAttribute('aria-expanded', 'false');
             const content = section.querySelector('.collapsible-content');
             if (content) content.style.height = '0px';
         }

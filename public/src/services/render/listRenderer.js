@@ -299,6 +299,9 @@ function renderAssetList(searchQuery = '') {
         const assetItem = document.createElement('div');
         assetItem.className = 'asset-item';
         assetItem.dataset.id = asset.id; // Store ID in dataset
+        assetItem.setAttribute('role', 'button');
+        assetItem.tabIndex = 0;
+        assetItem.setAttribute('aria-label', `Select asset ${asset.name || 'Unnamed Asset'}`);
         
         // Set active class if this is the currently selected asset
         if (selectedAssetId && asset.id === selectedAssetId) {
@@ -334,57 +337,67 @@ function renderAssetList(searchQuery = '') {
             ${asset.modelNumber ? `<div class="asset-item-model">${asset.modelNumber}</div>` : ''}
             ${asset.tags && asset.tags.length > 0 ? `
                 <div class="asset-item-tags">
-                    ${asset.tags.map(tag => `<span class="asset-tag" data-tag="${tag}">${tag}</span>`).join('')}
+                    ${asset.tags.map(tag => `<span class="asset-tag" data-tag="${tag}" role="button" tabindex="0" aria-label="Filter by tag ${tag}">${tag}</span>`).join('')}
                 </div>
             ` : ''}
         `;
-            
-        assetItem.addEventListener('click', (e) => {
-            // Don't trigger asset click if clicking on a tag
-            if (e.target.classList.contains('asset-tag')) {
-                return;
-            }
-            
-            // Remove active class from all asset items
+
+        const selectAsset = () => {
             document.querySelectorAll('.asset-item').forEach(item => {
                 item.classList.remove('active');
             });
-            
-            // Add active class to clicked item
             assetItem.classList.add('active');
-
-            // Set selectedAssetId before rendering details
             updateSelectedIds(asset.id, null);
-            
             renderAssetDetails(asset.id);
             handleSidebarNav();
+        };
+
+        assetItem.addEventListener('click', (e) => {
+            if (e.target.classList.contains('asset-tag')) {
+                return;
+            }
+            selectAsset();
         });
-        
+        assetItem.addEventListener('keydown', (e) => {
+            if (e.target !== assetItem) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                selectAsset();
+            }
+        });
+
         // Add click event listeners to tags
         const tagElements = assetItem.querySelectorAll('.asset-tag');
         tagElements.forEach(tagElement => {
-            tagElement.addEventListener('click', (e) => {
+            const filterByTag = (e) => {
                 e.stopPropagation(); // Prevent asset click
                 const tagName = tagElement.dataset.tag;
-                
+
                 // Set the search input value to the tag name
                 if (searchInput) {
                     searchInput.value = tagName;
-                    
+
                     // Show the clear search button
                     const clearSearchBtn = document.getElementById('clearSearchBtn');
                     if (clearSearchBtn) {
                         clearSearchBtn.style.display = 'flex';
                     }
-                    
+
                     // Trigger the search by calling renderAssetList with the tag
                     renderAssetList(tagName);
-                    
+
                     // Focus the search input
                     searchInput.focus();
                 }
+            };
+            tagElement.addEventListener('click', filterByTag);
+            tagElement.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    filterByTag(e);
+                }
             });
-            
+
             // Add cursor pointer style to make it clear tags are clickable
             tagElement.style.cursor = 'pointer';
         });

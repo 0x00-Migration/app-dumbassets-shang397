@@ -182,8 +182,8 @@ function setupFileInputPreview(inputId, previewId, isDocument = false, fileType 
             }
             
             // Set up delete handler
-            const deleteHandler = () => {
-                if (confirm(`Are you sure you want to delete this ${docType}?`)) {
+            const deleteHandler = async () => {
+                if (await globalThis.showConfirmDialog(`Are you sure you want to delete this ${docType}?`)) {
                     removeFile(file);
                 }
             };
@@ -197,8 +197,8 @@ function setupFileInputPreview(inputId, previewId, isDocument = false, fileType 
             const reader = new FileReader();
             reader.onload = (e) => {
                 // Set up delete handler
-                const deleteHandler = () => {
-                    if (confirm('Are you sure you want to delete this image?')) {
+                const deleteHandler = async () => {
+                    if (await globalThis.showConfirmDialog('Are you sure you want to delete this image?')) {
                         removeFile(file);
                     }
                 };

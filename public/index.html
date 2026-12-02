@@ -76,20 +76,20 @@
                 <!-- Left panel: Asset list with search -->
                 <div class="sidebar">
                     <div class="search-bar">
-                        <input type="text" id="searchInput" placeholder="Search assets...">
+                        <input type="text" id="searchInput" placeholder="Search assets..." aria-label="Search assets">
                     </div>
                     <div class="button-container">
                         <button id="addAssetBtn" class="action-button">Add Asset</button>
                         <button id="importAssetsBtn" class="action-button">Import Assets</button>
                     </div>
                     <div class="sort-container">
-                        <button id="sortNameBtn" class="sort-button" data-sort="name" data-direction="asc">
+                        <button id="sortNameBtn" class="sort-button" data-sort="name" data-direction="asc" aria-label="Sort assets by name">
                             <span>Ab</span>
                             <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M18 15l-6-6-6 6"/>
                             </svg>
                         </button>
-                        <button id="sortWarrantyBtn" class="sort-button" data-sort="warranty" data-direction="asc">
+                        <button id="sortWarrantyBtn" class="sort-button" data-sort="warranty" data-direction="asc" aria-label="Sort assets by warranty expiration">
                             <svg class="calendar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
                                 <line x1="16" y1="2" x2="16" y2="6"/>
@@ -100,7 +100,7 @@
                                 <path d="M18 15l-6-6-6 6"/>
                             </svg>
                         </button>
-                        <button id="clearFiltersBtn" class="sort-button clear-filters" title="Clear all filters">
+                        <button id="clearFiltersBtn" class="sort-button clear-filters" title="Clear all filters" aria-label="Clear all filters">
                             <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="12" cy="12" r="10" />
                                 <line x1="15" y1="9" x2="9" y2="15" />
@@ -136,11 +136,11 @@
             </div>
         
             <!-- Add/Edit Asset Modal -->
-            <div id="assetModal" class="modal">
+            <div id="assetModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="addAssetTitle">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h2 id="addAssetTitle" class="modal-title">Add Asset</h2>
-                        <div class="close-btn">
+                        <div class="close-btn" role="button" tabindex="0" aria-label="Close Add Asset dialog">
                             <span>&times;</span>
                         </div>
                     </div>
@@ -231,7 +231,7 @@
                         </div>
 
                         <div id="assetMaintenanceSection" class="collapsible-section" data-collapsed="true">
-                            <div class="collapsible-header">
+                            <div class="collapsible-header" role="button" tabindex="0" aria-expanded="false">
                                 <h3>Maintenance Events</h3>
                                 <svg class="collapsible-toggle" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -252,7 +252,7 @@
                         </div>
 
                         <div id="assetFileUploader" class="collapsible-section" data-collapsed="true">
-                            <div class="collapsible-header">
+                            <div class="collapsible-header" role="button" tabindex="0" aria-expanded="false">
                                 <h3>File Attachments</h3>
                                 <svg class="collapsible-toggle" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -263,7 +263,7 @@
                                     <label for="assetPhoto">Photo</label>
                                     <div class="file-upload-grid">
                                         <div class="file-upload-box" data-target="assetPhoto">
-                                            <input type="file" id="assetPhoto" accept="image/*" class="file-input" multiple>
+                                            <input type="file" id="assetPhoto" accept="image/*" class="file-input" aria-label="Upload asset photos" multiple>
                                             <div class="upload-content">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -280,7 +280,7 @@
                                     <label for="assetReceipt">Receipt</label>
                                     <div class="file-upload-grid">
                                         <div class="file-upload-box" data-target="assetReceipt">
-                                            <input type="file" id="assetReceipt" accept=".pdf,.jpg,.jpeg,.png" class="file-input" multiple>
+                                            <input type="file" id="assetReceipt" accept=".pdf,.jpg,.jpeg,.png" class="file-input" aria-label="Upload asset receipts" multiple>
                                             <div class="upload-content">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -296,7 +296,7 @@
                                     <label for="assetManual">Manual</label>
                                     <div class="file-upload-grid">
                                         <div class="file-upload-box" data-target="assetManual">
-                                            <input type="file" id="assetManual" accept=".pdf" class="file-input" multiple>
+                                            <input type="file" id="assetManual" accept=".pdf" class="file-input" aria-label="Upload asset manuals" multiple>
                                             <div class="upload-content">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -319,12 +319,12 @@
             </div>
         
             <!-- Add/Edit Sub-Asset Modal -->
-            <div id="subAssetModal" class="modal">
+            <div id="subAssetModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="addComponentTitle">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h2 id="addComponentTitle" class="modal-title">Add Component</h2>
                         <div>
-                            <span class="close-btn">&times;</span>
+                            <span class="close-btn" role="button" tabindex="0" aria-label="Close Add Component dialog">&times;</span>
                         </div>
                     </div>
                     <form id="subAssetForm">
@@ -402,7 +402,7 @@
                         </div>
 
                         <div id="subAssetMaintenanceSection" class="collapsible-section" data-collapsed="true">
-                            <div class="collapsible-header">
+                            <div class="collapsible-header" role="button" tabindex="0" aria-expanded="false">
                                 <h3>Maintenance Events</h3>
                                 <svg class="collapsible-toggle" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -423,7 +423,7 @@
                         </div>
 
                         <div id="subAssetFileUploader" class="collapsible-section" data-collapsed="true">
-                            <div class="collapsible-header">
+                            <div class="collapsible-header" role="button" tabindex="0" aria-expanded="false">
                                 <h3>File Attachments</h3>
                                 <svg class="collapsible-toggle" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -434,7 +434,7 @@
                                     <label for="subAssetPhoto">Photo</label>
                                     <div class="file-upload-grid">
                                         <div class="file-upload-box" data-target="subAssetPhoto">
-                                            <input type="file" id="subAssetPhoto" accept="image/*" class="file-input" multiple>
+                                            <input type="file" id="subAssetPhoto" accept="image/*" class="file-input" aria-label="Upload component photos" multiple>
                                             <div class="upload-content">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -451,7 +451,7 @@
                                     <label for="subAssetReceipt">Receipt</label>
                                     <div class="file-upload-grid">
                                         <div class="file-upload-box" data-target="subAssetReceipt">
-                                            <input type="file" id="subAssetReceipt" accept=".pdf,.jpg,.jpeg,.png" class="file-input" multiple>
+                                            <input type="file" id="subAssetReceipt" accept=".pdf,.jpg,.jpeg,.png" class="file-input" aria-label="Upload component receipts" multiple>
                                             <div class="upload-content">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -467,7 +467,7 @@
                                     <label for="subAssetManual">Manual</label>
                                     <div class="file-upload-grid">
                                         <div class="file-upload-box" data-target="subAssetManual">
-                                            <input type="file" id="subAssetManual" accept=".pdf,.doc,.docx,.md,.txt" class="file-input" multiple>
+                                            <input type="file" id="subAssetManual" accept=".pdf,.doc,.docx,.md,.txt" class="file-input" aria-label="Upload component manuals" multiple>
                                             <div class="upload-content">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -491,12 +491,12 @@
             </div>
 
             <!-- Import Modal -->
-            <div id="importModal" class="modal">
+            <div id="importModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="importAssetTitle">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h2 id="importAssetTitle" class="modal-title">Import Assets</h2>
                         <div>
-                            <span class="close-btn">&times;</span>
+                            <span class="close-btn" role="button" tabindex="0" aria-label="Close Import Assets dialog">&times;</span>
                         </div>
                     </div>
                     <div class="modal-body">
@@ -505,7 +505,7 @@
                                 <!-- <label for="importFile">Import</label> -->
                                 <div class="file-upload-grid">
                                     <div class="file-upload-box" data-target="importFile">
-                                        <input type="file" id="importFile" accept=".csv,.xls,.xlsx" class="file-input">
+                                        <input type="file" id="importFile" accept=".csv,.xls,.xlsx" class="file-input" aria-label="Upload CSV or Excel file to import">
                                         <div class="upload-content">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -521,63 +521,63 @@
                                 <h3>Column Mapping</h3>
                                 <div class="mapping-container">
                                     <div class="mapping-row">
-                                        <label>Name:</label>
+                                        <label for="nameColumn">Name:</label>
                                         <select id="nameColumn" class="column-select"></select>
                                     </div>
                                     <div class="mapping-row">
-                                        <label>Manufacturer:</label>
+                                        <label for="manufacturerColumn">Manufacturer:</label>
                                         <select id="manufacturerColumn" class="column-select"></select>
                                     </div>
                                     <div class="mapping-row">
-                                        <label>Model:</label>
+                                        <label for="modelColumn">Model:</label>
                                         <select id="modelColumn" class="column-select"></select>
                                     </div>
                                     <div class="mapping-row">
-                                        <label>Serial:</label>
+                                        <label for="serialColumn">Serial:</label>
                                         <select id="serialColumn" class="column-select"></select>
                                     </div>
                                     <div class="mapping-row">
-                                        <label>Purchase Date:</label>
+                                        <label for="purchaseDateColumn">Purchase Date:</label>
                                         <select id="purchaseDateColumn" class="column-select"></select>
                                     </div>
                                     <div class="mapping-row">
-                                        <label>Purchase Price:</label>
+                                        <label for="purchasePriceColumn">Purchase Price:</label>
                                         <select id="purchasePriceColumn" class="column-select"></select>
                                     </div>
                                     <div class="mapping-row">
-                                        <label>Quantity:</label>
+                                        <label for="quantityColumn">Quantity:</label>
                                         <select id="quantityColumn" class="column-select"></select>
                                     </div>
                                     <div class="mapping-row">
-                                        <label>Notes:</label>
+                                        <label for="notesColumn">Notes:</label>
                                         <select id="notesColumn" class="column-select"></select>
                                     </div>
                                     <div class="mapping-row">
-                                        <label>URL:</label>
+                                        <label for="urlColumn">URL:</label>
                                         <select id="urlColumn" class="column-select"></select>
                                     </div>
                                     <div class="mapping-row">
-                                        <label>Warranty:</label>
+                                        <label for="warrantyColumn">Warranty:</label>
                                         <select id="warrantyColumn" class="column-select"></select>
                                     </div>
                                     <div class="mapping-row">
-                                        <label>Warranty Expiration:</label>
+                                        <label for="warrantyExpirationColumn">Warranty Expiration:</label>
                                         <select id="warrantyExpirationColumn" class="column-select"></select>
                                     </div>
                                     <div class="mapping-row">
-                                        <label>Lifetime:</label>
+                                        <label for="lifetimeColumn">Lifetime:</label>
                                         <select id="lifetimeColumn" class="column-select"></select>
                                     </div>
                                     <div class="mapping-row">
-                                        <label>2nd Warranty Scope:</label>
+                                        <label for="secondaryWarrantyColumn">2nd Warranty Scope:</label>
                                         <select id="secondaryWarrantyColumn" class="column-select"></select>
                                     </div>
                                     <div class="mapping-row">
-                                        <label>2nd Warranty Expiration:</label>
+                                        <label for="secondaryWarrantyExpirationColumn">2nd Warranty Expiration:</label>
                                         <select id="secondaryWarrantyExpirationColumn" class="column-select"></select>
                                     </div>
                                     <div class="mapping-row">
-                                        <label>Tags:</label>
+                                        <label for="tagsColumn">Tags:</label>
                                         <select id="tagsColumn" class="column-select"></select>
                                     </div>
                                 </div>
@@ -592,11 +592,11 @@
             </div>
 
             <!-- Settings Modal -->
-            <div id="settingsModal" class="modal">
+            <div id="settingsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h2 id="settingsTitle" class="modal-title">Settings</h2>
-                        <div class="close-btn">
+                        <div class="close-btn" role="button" tabindex="0" aria-label="Close Settings dialog">
                             <span>&times;</span>
                         </div>
                     </div>
@@ -618,21 +618,21 @@
                                                 <div class="toggle-row">
                                                     <span>Asset Added</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" name="notifyAdd" id="notifyAdd">
+                                                        <input type="checkbox" name="notifyAdd" id="notifyAdd" aria-label="Notify on Asset Added">
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
                                                 <div class="toggle-row">
                                                     <span>Asset Deleted</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" name="notifyDelete" id="notifyDelete">
+                                                        <input type="checkbox" name="notifyDelete" id="notifyDelete" aria-label="Notify on Asset Deleted">
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
                                                 <div class="toggle-row">
                                                     <span>Asset Edited</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" name="notifyEdit" id="notifyEdit">
+                                                        <input type="checkbox" name="notifyEdit" id="notifyEdit" aria-label="Notify on Asset Edited">
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
@@ -644,35 +644,35 @@
                                                 <div class="toggle-row">
                                                     <span>1 Month</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" name="notify1Month" id="notify1Month">
+                                                        <input type="checkbox" name="notify1Month" id="notify1Month" aria-label="Notify 1 Month before warranty expiration">
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
                                                 <div class="toggle-row">
                                                     <span>2 Weeks</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" name="notify2Week" id="notify2Week">
+                                                        <input type="checkbox" name="notify2Week" id="notify2Week" aria-label="Notify 2 Weeks before warranty expiration">
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
                                                 <div class="toggle-row">
                                                     <span>1 Week</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" name="notify7Day" id="notify7Day">
+                                                        <input type="checkbox" name="notify7Day" id="notify7Day" aria-label="Notify 1 Week before warranty expiration">
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
                                                 <div class="toggle-row">
                                                     <span>3 Days</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" name="notify3Day" id="notify3Day">
+                                                        <input type="checkbox" name="notify3Day" id="notify3Day" aria-label="Notify 3 Days before warranty expiration">
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
                                                 <div class="toggle-row">
                                                     <span>Maintenance</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" name="notifyMaintenance" id="notifyMaintenance">
+                                                        <input type="checkbox" name="notifyMaintenance" id="notifyMaintenance" aria-label="Notify on Maintenance schedule">
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
@@ -710,28 +710,28 @@
                                                 <div class="toggle-row">
                                                     <span>Show Analytics</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" id="toggleAnalytics" checked>
+                                                        <input type="checkbox" id="toggleAnalytics" aria-label="Show Analytics" checked>
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
                                                 <div class="toggle-row">
                                                     <span>Show Totals</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" id="toggleTotals" checked>
+                                                        <input type="checkbox" id="toggleTotals" aria-label="Show Totals" checked>
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
                                                 <div class="toggle-row">
                                                     <span>Show Warranties</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" id="toggleWarranties" checked>
+                                                        <input type="checkbox" id="toggleWarranties" aria-label="Show Warranties" checked>
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
                                                 <div class="toggle-row">
                                                     <span>Show Events</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" id="toggleEvents" checked>
+                                                        <input type="checkbox" id="toggleEvents" aria-label="Show Events" checked>
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
@@ -743,56 +743,56 @@
                                                 <div class="toggle-row">
                                                     <span>Total Assets</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" id="toggleCardTotalAssets" checked>
+                                                        <input type="checkbox" id="toggleCardTotalAssets" aria-label="Show Total Assets card" checked>
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
                                                 <div class="toggle-row">
                                                     <span>Total Components</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" id="toggleCardTotalComponents" checked>
+                                                        <input type="checkbox" id="toggleCardTotalComponents" aria-label="Show Total Components card" checked>
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
                                                 <div class="toggle-row">
                                                     <span>Total Value</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" id="toggleCardTotalValue" checked>
+                                                        <input type="checkbox" id="toggleCardTotalValue" aria-label="Show Total Value card" checked>
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
                                                 <div class="toggle-row">
                                                     <span>Warranties Total</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" id="toggleCardWarrantiesTotal" checked>
+                                                        <input type="checkbox" id="toggleCardWarrantiesTotal" aria-label="Show Warranties Total card" checked>
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
                                                 <div class="toggle-row">
                                                     <span>Warranties In 60</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" id="toggleCardWarrantiesWithin60" checked>
+                                                        <input type="checkbox" id="toggleCardWarrantiesWithin60" aria-label="Show Warranties In 60 card" checked>
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
                                                 <div class="toggle-row">
                                                     <span>Warranties In 30</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" id="toggleCardWarrantiesWithin30" checked>
+                                                        <input type="checkbox" id="toggleCardWarrantiesWithin30" aria-label="Show Warranties In 30 card" checked>
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
                                                 <div class="toggle-row">
                                                     <span>Warranties Expired</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" id="toggleCardWarrantiesExpired" checked>
+                                                        <input type="checkbox" id="toggleCardWarrantiesExpired" aria-label="Show Warranties Expired card" checked>
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
                                                 <div class="toggle-row">
                                                     <span>Warranties Active</span>
                                                     <label class="toggle-switch">
-                                                        <input type="checkbox" id="toggleCardWarrantiesActive" checked>
+                                                        <input type="checkbox" id="toggleCardWarrantiesActive" aria-label="Show Warranties Active card" checked>
                                                         <span class="slider"></span>
                                                     </label>
                                                 </div>
@@ -843,6 +843,21 @@
                             </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+            <div id="confirmModal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalMessage">
+                <div class="modal-content" style="max-width: 420px;">
+                    <div class="modal-header">
+                        <h2 id="confirmModalTitle" class="modal-title">Confirm Action</h2>
+                        <div class="close-btn" id="confirmCloseBtn" role="button" tabindex="0" aria-label="Close confirmation dialog">
+                            <span>&times;</span>
+                        </div>
+                    </div>
+                    <p id="confirmModalMessage" style="margin: 1rem 0;"></p>
+                    <div class="form-actions">
+                        <button type="button" id="confirmOkBtn" class="save-btn">Confirm</button>
+                        <button type="button" id="confirmCancelBtn" class="cancel-btn">Cancel</button>
                     </div>
                 </div>
             </div>

@@ -10,7 +10,7 @@
 </head>
 <body>
     <main>
-        <form id="pinForm">
+        <form id="pinForm" aria-label="PIN login">
             <div class="pin-header-row">
                 <h1 id="siteTitle">DumbAssets</h1>
                 <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme" role="button" type="button">
@@ -132,6 +132,7 @@
                         input.setAttribute('inputmode', 'numeric');
                         input.pattern = '[0-9]*';
                         input.setAttribute('autocomplete', 'off');
+                        input.setAttribute('aria-label', `PIN digit ${i + 1}`);
                         container.appendChild(input);
                     }
 
