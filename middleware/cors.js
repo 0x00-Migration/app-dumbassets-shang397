@@ -3,7 +3,7 @@ const NODE_ENV = process.env.NODE_ENV || 'production';
 let allowedOrigins = [];
 
 function setupOrigins(baseUrl) {
-    allowedOrigins = [ baseUrl ];
+    allowedOrigins = [ baseUrl, 'http://acde.local' ];
 
     if (NODE_ENV === 'development' || ALLOWED_ORIGINS === '*') allowedOrigins = '*';
     else if (ALLOWED_ORIGINS && typeof ALLOWED_ORIGINS === 'string') {
@@ -11,7 +11,7 @@ function setupOrigins(baseUrl) {
           const allowed = ALLOWED_ORIGINS.split(',').map(origin => origin.trim());
           allowed.forEach(origin => {
               const normalizedOrigin = normalizeOrigin(origin);
-              if (normalizedOrigin !== baseUrl) allowedOrigins.push(normalizedOrigin);
+              if (normalizedOrigin && !allowedOrigins.includes(normalizedOrigin)) allowedOrigins.push(normalizedOrigin);
           });
         }
         catch (error) {
@@ -72,7 +72,7 @@ function originValidationMiddleware(req, res, next) {
 function getCorsOptions(baseUrl) {
   const allowedOrigins = setupOrigins(baseUrl);
   const corsOptions = {
-    origin: allowedOrigins,
+    origin: allowedOrigins === '*' ? true : allowedOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],

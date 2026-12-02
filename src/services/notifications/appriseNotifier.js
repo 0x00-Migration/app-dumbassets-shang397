@@ -103,8 +103,8 @@ function formatNotification(eventType, assetData, baseUrl = '') {
  * @returns {Promise<void>}
  */
 async function _sendNotificationImmediate(eventType, assetData, config) {
-  const { appriseUrl, appriseMessage, baseUrl } = config;
-  if (!appriseUrl) return;
+  const { appriseUrl, appriseMessage, baseUrl } = config || {};
+  if (!appriseUrl || !String(appriseUrl).trim()) return;
 
   try {
     // Sanitize asset data for message
@@ -160,6 +160,7 @@ async function _sendNotificationImmediate(eventType, assetData, config) {
  * @returns {Promise<void>}
  */
 async function sendNotification(eventType, assetData, config) {
+  if (!config || !config.appriseUrl || !String(config.appriseUrl).trim()) return;
   // Add the notification to the queue instead of sending immediately
   notificationQueue.enqueue(_sendNotificationImmediate, [eventType, assetData, config]);
 }

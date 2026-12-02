@@ -1,11 +1,28 @@
 {
-  "name": "my-app",
+  "name": "dumbassets",
+  "version": "1.0.11",
+  "description": "Asset tracking application for managing assets and their components",
   "private": true,
-  "type": "module",
+  "main": "server.js",
   "scripts": {
     "dev": "acdev dev",
     "build": "acdev build",
-    "check": "acdev check"
+    "check": "acdev check",
+    "postinstall": "bun -e \"const fs=require('fs'),p=require('path');const s=p.join('node_modules','chart.js','dist','chart.umd.js'),d=p.join('public','js','chart.js');if(fs.existsSync(s))fs.copyFileSync(s,d);\""
+  },
+  "dependencies": {
+    "chart.js": "^4.4.9",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^4.18.2",
+    "express-session": "^1.18.1",
+    "helmet": "^8.1.0",
+    "luxon": "^3.6.1",
+    "multer": "^2.0.0",
+    "node-cron": "^3.0.3",
+    "uuid": "^9.0.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@acde/api": "https://pkgs.dopame.ai/acdev/0.1.3/acde-api-0.1.3.tar.gz"

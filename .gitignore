@@ -1,2 +1,40 @@
+# Dopame / Dependencies
 node_modules/
 .acde/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Environment files
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+
+# Cache & OS files
+.cache
+.DS_Store
+Thumbs.db
+
+# Data folder (local fallback)
+data/
+/data/
+
+# Generated files
+/public/*manifest.json
+/public/assets/*manifest.json
+/public/pdfjs
+/public/js/chart.js

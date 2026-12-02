@@ -26,15 +26,20 @@ const { sanitizeFileName } = require('./src/services/fileUpload/utils');
 const packageJson = require('./package.json');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3000;
 const DEBUG = process.env.DEBUG === 'TRUE';
 const NODE_ENV = process.env.NODE_ENV || 'production';
 const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}`;
 const DEMO_MODE = process.env.DEMO_MODE === 'true';
 const SITE_TITLE = DEMO_MODE ? `${process.env.SITE_TITLE || 'DumbAssets'} (DEMO)` : (process.env.SITE_TITLE || 'DumbAssets');
-const PUBLIC_DIR = path.join(__dirname, 'public');
+const SERVER_DIR = typeof __dirname !== 'undefined' ? __dirname : path.dirname(process.argv[1] || process.cwd());
+const PUBLIC_DIR = fs.existsSync(path.join(SERVER_DIR, 'public'))
+    ? path.join(SERVER_DIR, 'public')
+    : path.resolve(SERVER_DIR, '..', 'web');
 const PUBLIC_ASSETS_DIR = path.join(PUBLIC_DIR, 'assets');
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = process.env.ACDE_APP_DATA
+    ? path.resolve(process.env.ACDE_APP_DATA)
+    : path.join(SERVER_DIR, 'data');
 const VERSION = packageJson.version;
 const DEFAULT_SETTINGS = {
     notificationSettings: {
@@ -67,9 +72,10 @@ const DEFAULT_SETTINGS = {
 const CURRENCY_CODE = process.env.CURRENCY_CODE || 'USD';
 const CURRENCY_LOCALE = process.env.CURRENCY_LOCALE || 'en-US';
 
-generatePWAManifest(SITE_TITLE);
-// Set timezone from environment variable or default to America/Chicago
-process.env.TZ = process.env.TZ || 'America/Chicago';
+if (!process.env.ACDE_APP_ID && !process.env.ACDE_APP_DATA) {
+    generatePWAManifest(SITE_TITLE);
+}
+process.env.TZ = process.env.TZ || 'Asia/Shanghai';
 
 function debugLog(...args) {
     if (DEBUG) {
@@ -100,7 +106,7 @@ const BASE_PATH = (() => {
     }
 })();
 const projectName = packageJson.name.toUpperCase().replace(/-/g, '_');
-const PIN = process.env.DUMBASSETS_PIN;
+const PIN = process.env.DUMBASSETS_PIN !== undefined ? process.env.DUMBASSETS_PIN : '1234';
 console.log('PIN:', PIN);
 if (!PIN || PIN.trim() === '') {
     debugLog('PIN protection is disabled');
@@ -131,18 +137,20 @@ function recordAttempt(ip) {
 }
 
 // --- SECURITY MIDDLEWARE ---
+const IS_DOPAME = Boolean(process.env.ACDE_APP_ID || process.env.ACDE_APP_DATA);
+const USE_SECURE_COOKIE = !IS_DOPAME && BASE_URL.startsWith('https') && NODE_ENV === 'production';
+
 app.use(helmet({
-  noSniff: true, // Prevent MIME type sniffing
-  frameguard: { action: 'deny' }, // Prevent clickjacking
-  hsts: { maxAge: 31536000, includeSubDomains: true }, // Enforce HTTPS for one year
-  crossOriginEmbedderPolicy: true,
-  crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
-  crossOriginResourcePolicy: { policy: 'same-origin' },
-  referrerPolicy: { policy: 'no-referrer-when-downgrade' }, // Set referrer policy
-  ieNoOpen: true, // Prevent IE from executing downloads
-  // Disabled Helmet middlewares:
-  contentSecurityPolicy: false, // Disable CSP for now
-  dnsPrefetchControl: true, // Disable DNS prefetching
+  noSniff: true,
+  frameguard: false,
+  hsts: false,
+  crossOriginEmbedderPolicy: false,
+  crossOriginOpenerPolicy: false,
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  referrerPolicy: { policy: 'no-referrer-when-downgrade' },
+  ieNoOpen: true,
+  contentSecurityPolicy: false,
+  dnsPrefetchControl: true,
   permittedCrossDomainPolicies: false,
   originAgentCluster: false,
   xssFilter: false,
@@ -157,8 +165,9 @@ app.use(session({
     saveUninitialized: false,
     cookie: {
         httpOnly: true,
-        secure: (BASE_URL.startsWith('https') && NODE_ENV === 'production'),
-        sameSite: 'strict',
+        secure: USE_SECURE_COOKIE,
+        sameSite: 'lax',
+        path: '/',
         maxAge: 24 * 60 * 60 * 1000 // 24 hours
     }
 }));
@@ -397,11 +406,11 @@ app.post(BASE_PATH + '/verify-pin', (req, res) => {
         // Set authentication in session immediately
         req.session.authenticated = true;
         
-        // Set secure cookie
         res.cookie(`${projectName}_PIN`, pin, {
             httpOnly: true,
-            secure: req.secure || (BASE_URL.startsWith('https') && NODE_ENV === 'production'),
-            sameSite: 'strict',
+            secure: !IS_DOPAME && (req.secure || USE_SECURE_COOKIE),
+            sameSite: 'lax',
+            path: '/',
             maxAge: 24 * 60 * 60 * 1000
         });
         
@@ -431,20 +440,36 @@ app.post(BASE_PATH + '/verify-pin', (req, res) => {
 });
 
 // Login page static assets (need to be accessible without authentication)
-app.use(BASE_PATH + '/styles.css', express.static('public/styles.css'));
-app.use(BASE_PATH + '/script.js', express.static('public/script.js'));
+app.use(BASE_PATH + '/styles.css', express.static(path.join(PUBLIC_DIR, 'styles.css')));
+app.use(BASE_PATH + '/script.js', express.static(path.join(PUBLIC_DIR, 'script.js')));
 
 // Module files (need to be accessible for imports)
-app.use(BASE_PATH + '/src/services/fileUpload', express.static('src/services/fileUpload'));
-app.use(BASE_PATH + '/src/services/render', express.static('src/services/render'));
+const FILE_UPLOAD_SERVICE_DIR = fs.existsSync(path.join(SERVER_DIR, 'src', 'services', 'fileUpload'))
+    ? path.join(SERVER_DIR, 'src', 'services', 'fileUpload')
+    : path.join(PUBLIC_DIR, 'src', 'services', 'fileUpload');
+const RENDER_SERVICE_DIR = fs.existsSync(path.join(SERVER_DIR, 'src', 'services', 'render'))
+    ? path.join(SERVER_DIR, 'src', 'services', 'render')
+    : path.join(PUBLIC_DIR, 'src', 'services', 'render');
+app.use(BASE_PATH + '/src/services/fileUpload', express.static(FILE_UPLOAD_SERVICE_DIR));
+app.use(BASE_PATH + '/src/services/render', express.static(RENDER_SERVICE_DIR));
 
-// Serve Chart.js from node_modules
-app.use(BASE_PATH + '/js/chart.js', express.static('node_modules/chart.js/dist/chart.umd.js'));
+// Serve Chart.js from public/js/chart.js or node_modules
+const CHART_JS_PATH = [
+    path.join(PUBLIC_DIR, 'js', 'chart.js'),
+    path.join(SERVER_DIR, 'node_modules', 'chart.js', 'dist', 'chart.umd.js'),
+    path.resolve(SERVER_DIR, '..', '..', 'node_modules', 'chart.js', 'dist', 'chart.umd.js'),
+    path.resolve(process.cwd(), 'node_modules', 'chart.js', 'dist', 'chart.umd.js'),
+].find(p => fs.existsSync(p));
+if (CHART_JS_PATH) {
+    app.get(BASE_PATH + '/js/chart.js', (req, res) => {
+        res.sendFile(CHART_JS_PATH);
+    });
+}
 
 // Serve uploaded files
-app.use(BASE_PATH + '/Images', express.static('data/Images'));
-app.use(BASE_PATH + '/Receipts', express.static('data/Receipts'));
-app.use(BASE_PATH + '/Manuals', express.static('data/Manuals'));
+app.use(BASE_PATH + '/Images', express.static(path.join(DATA_DIR, 'Images')));
+app.use(BASE_PATH + '/Receipts', express.static(path.join(DATA_DIR, 'Receipts')));
+app.use(BASE_PATH + '/Manuals', express.static(path.join(DATA_DIR, 'Manuals')));
 
 // Protected API routes
 app.use('/api', (req, res, next) => {
@@ -608,6 +633,7 @@ async function deleteAssetFiles(input) {
 }
 
 // Initialize data directories
+ensureDirectoryExists(DATA_DIR);
 ensureDirectoryExists(path.join(DATA_DIR, 'Images'));
 ensureDirectoryExists(path.join(DATA_DIR, 'Receipts'));
 ensureDirectoryExists(path.join(DATA_DIR, 'Manuals'));
@@ -1210,7 +1236,7 @@ app.post('/api/upload/manual', uploadManual.array('manual', 10), (req, res) => {
 app.post('/api/delete-file', (req, res) => {
     const { path: filePath } = req.body;
     if (!filePath) return res.status(400).json({ error: 'No file path provided' });
-    const absPath = path.join(__dirname, filePath.startsWith('/') ? filePath.substring(1) : filePath);
+    const absPath = path.join(DATA_DIR, filePath.startsWith('/') ? filePath.substring(1) : filePath);
     fs.unlink(absPath, (err) => {
         if (err) {
             // If file doesn't exist, treat as success

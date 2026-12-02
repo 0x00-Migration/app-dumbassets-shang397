@@ -32,7 +32,6 @@ import {
     setupExistingFilePreview
 } from '/src/services/render/index.js';
 import { ChartManager } from '/managers/charts.js';
-import { registerServiceWorker } from './helpers/serviceWorkerHelper.js';
 import {     
     initCollapsibleSections, 
     expandSection,
@@ -301,8 +300,6 @@ document.addEventListener('DOMContentLoaded', () => {
         addElementEventListeners();
         setupDragIcons();
         addShortcutEventListeners();
-
-        registerServiceWorker();
     }
     // Initialize the application
     try { // Global try-catch to catch any initialization errors

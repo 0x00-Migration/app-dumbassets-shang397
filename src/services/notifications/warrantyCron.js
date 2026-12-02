@@ -18,7 +18,7 @@ const debugLog = (typeof global.debugLog === 'function') ? global.debugLog : (..
 };
 
 // Get the configured timezone
-const TIMEZONE = process.env.TZ || 'America/Chicago';
+const TIMEZONE = process.env.TZ || 'Asia/Shanghai';
 
 /**
  * Robust date parsing function that handles multiple formats
@@ -147,10 +147,13 @@ function toDateString(dateTime) {
 }
 
 // File paths
-const assetsFilePath = path.join(__dirname, '..', '..', '..', 'data', 'Assets.json');
-const subAssetsFilePath = path.join(__dirname, '..', '..', '..', 'data', 'SubAssets.json');
-const configFilePath = path.join(__dirname, '..', '..', '..', 'data', 'config.json');
-const maintenanceTrackingPath = path.join(__dirname, '..', '..', '..', 'data', 'maintenanceTracking.json');
+const DATA_DIR = process.env.ACDE_APP_DATA
+    ? path.resolve(process.env.ACDE_APP_DATA)
+    : path.join(__dirname, '..', '..', '..', 'data');
+const assetsFilePath = path.join(DATA_DIR, 'Assets.json');
+const subAssetsFilePath = path.join(DATA_DIR, 'SubAssets.json');
+const configFilePath = path.join(DATA_DIR, 'config.json');
+const maintenanceTrackingPath = path.join(DATA_DIR, 'maintenanceTracking.json');
 
 function readJsonFile(filePath) {
     try {
@@ -183,6 +186,7 @@ async function startWarrantyCron() {
         const settings = readJsonFile(configFilePath);
         const notificationSettings = settings.notificationSettings || {};
         const appriseUrl = process.env.APPRISE_URL;
+        if (!appriseUrl || !String(appriseUrl).trim()) return;
 
         debugLog(`[DEBUG] Starting warranty check for ${today} in timezone ${TIMEZONE}`);
 
@@ -319,14 +323,14 @@ async function startWarrantyCron() {
             console.log(`Warranty check completed: ${successfulNotifications}/${notificationsToSend.length} notifications sent successfully`);
         }
     }, {
-        timezone: process.env.TZ || 'America/Chicago'
+        timezone: process.env.TZ || 'Asia/Shanghai'
     });
 
     // Maintenance schedule checks at 12:02 PM daily (1 minute after warranty checks)
     cron.schedule('2 12 * * *', () => {
         checkMaintenanceSchedules();
     }, {
-        timezone: process.env.TZ || 'America/Chicago'
+        timezone: process.env.TZ || 'Asia/Shanghai'
     });
 }
 
@@ -341,6 +345,7 @@ async function checkMaintenanceSchedules() {
     const now = DateTime.now().setZone(TIMEZONE);
     const today = getTodayString();
     const appriseUrl = process.env.APPRISE_URL;
+    if (!appriseUrl || !String(appriseUrl).trim()) return;
 
     debugLog(`[DEBUG] Starting maintenance check for ${today} in timezone ${TIMEZONE}`);
 

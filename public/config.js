@@ -3,6 +3,44 @@
  * Contains site settings and constants
  */
 
+// Fallback when acde runtime serves public/config.js statically instead of Express's /config.js route.
+if (!window.appConfig) {
+  window.appConfig = {
+    basePath: '',
+    debug: false,
+    siteTitle: 'DumbAssets',
+    version: '1.0.11',
+    defaultSettings: {
+      notificationSettings: {
+        notifyAdd: true,
+        notifyDelete: false,
+        notifyEdit: true,
+        notify1Month: true,
+        notify2Week: false,
+        notify7Day: true,
+        notify3Day: false,
+        notifyMaintenance: false
+      },
+      interfaceSettings: {
+        dashboardOrder: ['analytics', 'totals', 'warranties', 'events'],
+        dashboardVisibility: { analytics: true, totals: true, warranties: true, events: true },
+        cardVisibility: {
+          assets: true,
+          components: true,
+          value: true,
+          warranties: true,
+          within60: true,
+          within30: true,
+          expired: true,
+          active: true
+        }
+      }
+    },
+    demoMode: false,
+    currency: { code: 'USD', locale: 'en-US' }
+  };
+}
+
 // Site title configuration from environment variable or default
 const SITE_TITLE = 'DumbAssets';
 
@@ -16,7 +54,7 @@ function setCookie(name, value, days = 365) {
   const d = new Date();
   d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
   const expires = "expires=" + d.toUTCString();
-  document.cookie = name + "=" + value + ";" + expires + ";path=/;SameSite=Strict";
+  document.cookie = name + "=" + value + ";" + expires + ";path=/;SameSite=Lax";
   // debug(`Set cookie ${name}=${value}`);
 }
 
